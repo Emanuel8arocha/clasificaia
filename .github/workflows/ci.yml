@@ -34,7 +34,9 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Imagen en minusculas para GHCR
-        run: echo "IMAGE_NAME=ghcr.io/${{ github.repository }}:latest" | tr '[:upper:]' '[:lower:]' >> $GITHUB_ENV
+        run: |
+          LOWER_REPO=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          echo "IMAGE_NAME=ghcr.io/${LOWER_REPO}:latest" >> "$GITHUB_ENV"
       - uses: docker/build-push-action@v6
         with:
           push: true
