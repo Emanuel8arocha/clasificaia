@@ -1,0 +1,3 @@
+sin_key: 401
+key_invalida: 403
+key_valida: 200
