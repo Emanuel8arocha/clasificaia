@@ -19,7 +19,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
       - run: python modelo/entrenar.py
-      - run: pytest -q # si una prueba falla, el flujo se detiene aquí
+      - run: PYTHONPATH=. pytest -q # si una prueba falla, el flujo se detiene aquí
       - run: docker build -t clasificaia:ci .
       # Hito 4: falla si la imagen tiene vulnerabilidades críticas
       - uses: aquasecurity/trivy-action@0.35.0
