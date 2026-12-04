@@ -1,4 +1,4 @@
-fastapi>=0.115
+fastapi>=0.115,<0.125
 uvicorn[standard]>=0.30
 scikit-learn>=1.5
 joblib>=1.4
