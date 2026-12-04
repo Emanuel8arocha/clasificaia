@@ -262,9 +262,8 @@
   </main>
 
   <script>
-    // Al enviar el formulario: arma un objeto JSON con los campos y llama a la API
     document.getElementById("formulario").addEventListener("submit", async (evento) => {
-      evento.preventDefault(); // no recargar la página
+      evento.preventDefault();
 
       const boton = document.getElementById("btn-clasificar");
       const cajaResultado = document.getElementById("resultado");
@@ -282,9 +281,9 @@
         }
 
         const cabeceras = { "Content-Type": "application/json" };
-        const llave = document.getElementById("llave").value;
+        const llave = document.getElementById("llave").value.trim();
         if (llave) {
-          cabeceras["x-api-key"] = llave; // solo si el usuario la escribió
+          cabeceras["x-api-key"] = llave;
         }
 
         const resp = await fetch("/predict", {
@@ -293,17 +292,24 @@
           body: JSON.stringify(datos),
         });
 
-        const json = await resp.json();
+        const json = await resp.json().catch(() => ({}));
 
         if (resp.ok) {
-          cajaResultado.textContent = `Resultado: ${json.clase} (confianza ${(json.confianza * 100).toFixed(1)}%)`;
+          const confianzaTexto =
+            typeof json.confianza === "number"
+              ? ` (confianza ${(json.confianza * 100).toFixed(1)}%)`
+              : "";
+          cajaResultado.textContent = `Resultado: ${json.clase ?? JSON.stringify(json)}${confianzaTexto}`;
           cajaResultado.classList.add("exito");
         } else {
-          cajaResultado.textContent = "Datos inválidos o llave incorrecta: revisa los valores";
+          const detalle = json.detail
+            ? (Array.isArray(json.detail) ? json.detail.map(d => d.msg).join(", ") : json.detail)
+            : `Error HTTP ${resp.status}`;
+          cajaResultado.textContent = `Error (${resp.status}): ${detalle}`;
           cajaResultado.classList.add("error");
         }
       } catch (error) {
-        cajaResultado.textContent = "Error de conexión con el servidor";
+        cajaResultado.textContent = `Error de conexión: ${error.message}`;
         cajaResultado.classList.add("error");
       } finally {
         boton.disabled = false;
