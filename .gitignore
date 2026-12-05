@@ -1,0 +1,12 @@
+# Secretos
+.env
+.env.*
+!.env.ejemplo
+secretos/
+*.pem
+*.key
+
+# Archivos temporales y de entorno
+__pycache__/
+.venv/
+*~
